@@ -84,7 +84,8 @@ main(int argc, char **argv)
     int        logdst = CLIXON_LOG_STDERR;
     int        dbg = 0;
     clixon_handle h;
-    
+    int        retval = -1;
+
     optind = 1;
     opterr = 0;
     while ((c = getopt(argc, argv, "hD:l:")) != -1)
@@ -114,11 +115,18 @@ main(int argc, char **argv)
         goto done;
     if (yang_parse_file(stdin, "yang test", yspec) == NULL){
         fprintf(stderr, "yang parse error %s\n", clixon_err_reason());
-        return -1;
+        goto done;
     }
     yang_print(stdout, yspec);
+    retval = 0;
  done:
-    yang_exit(h);
-    return 0;
+    if (h)
+        yang_exit(h);
+    clixon_err_exit();
+    clixon_debug_exit();
+    clixon_log_exit();
+    if (h)
+        clixon_handle_exit(h);
+    return retval;
 }
 

@@ -418,6 +418,9 @@ main(int    argc,
         xml_free(x0);
     if (fp)
         fclose(fp);
+    clixon_err_exit();
+    clixon_debug_exit();
+    clixon_log_exit();
     if (h)
         clixon_handle_exit(h);
     return retval;

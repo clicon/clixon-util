@@ -104,11 +104,11 @@ curl_get_cb(void  *ptr,
  * better TCP performance
  */
 int
-stream_url_get(char  *url,
-               char  *start,
-               char  *stop,
-               int    timeout,
-               char **getdata)
+stream_url_get(const char *url,
+               const char *start,
+               const char *stop,
+               long        timeout,
+               char      **getdata)
 {
     int        retval = -1;
     CURL      *curl;
@@ -216,7 +216,7 @@ main(int    argc,
     cbuf  *cb = cbuf_new();
     char  *url = NULL;
     char  *getdata = NULL;
-    int    timeout = 10;
+    long   timeout = 10;
     char   start[28] = {0,}; /* strlen = 0 */
     char   stop[28] = {0,};
     int    c;
@@ -224,6 +224,7 @@ main(int    argc,
     struct timeval now;
     int            dbg = 0;
     clixon_handle  h;
+    int            retval = -1;
 
     if ((h = clixon_handle_init()) == NULL)
         goto done;
@@ -278,13 +279,16 @@ main(int    argc,
     if (getdata)
         fprintf(stdout, "%s", getdata);
     fflush(stdout);
+    retval = 0;
  done:
     curl_global_cleanup();
     if (getdata)
         free(getdata);
     if (cb)
         cbuf_free(cb);
-    return 0;
+    if (h)
+        clixon_handle_exit(h);
+    return retval;
 }
 
 
